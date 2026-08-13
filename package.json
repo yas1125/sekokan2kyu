@@ -1,0 +1,17 @@
+{
+  "name": "sekokan2kyu",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "2級建築施工管理技術検定 第一次検定 頻出用語ドリル（自分専用・ローカル利用）",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "validate": "node scripts/validate.mjs",
+    "test": "node --test tests/",
+    "start": "node scripts/serve.mjs",
+    "check": "node scripts/build.mjs && node scripts/validate.mjs && node --test tests/"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
