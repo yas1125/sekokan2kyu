@@ -12,6 +12,8 @@ const backBtn = document.getElementById('btn-back');
 let CARDS = [];
 let META = { total: 0, counts: {} };
 const byId = new Map();
+const byTerm = new Map();
+let termNames = []; // 長い用語から先にマッチさせるため、文字数の降順で並べる
 
 /** 現在の学習セッション（メモリ上のみ）。 */
 let session = null; // { cards:[], index:0, label:'', revealed:false }
@@ -30,11 +32,16 @@ async function boot() {
     </div>`;
     return;
   }
-  for (const c of CARDS) byId.set(c.id, c);
+  for (const c of CARDS) { byId.set(c.id, c); byTerm.set(c.term, c); }
+  termNames = [...byTerm.keys()].sort((a, b) => b.length - a.length);
   window.addEventListener('hashchange', render);
   backBtn.addEventListener('click', (ev) => {
     ev.preventDefault();
     location.hash = '#/';
+  });
+  app.addEventListener('click', (ev) => {
+    const btn = ev.target.closest('.term-link');
+    if (btn) { ev.preventDefault(); openTermModal(btn.dataset.term); }
   });
   if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -60,6 +67,87 @@ function pct(n) { return n == null ? '―' : Math.round(n * 100) + '%'; }
 function sourceLabel(card) {
   if (!Array.isArray(card.source)) return '';
   return card.source.map((s) => `${s.exam} No.${s.no}`).join(' / ');
+}
+
+/**
+ * 本文中に出てくる語のうち、カード化されている用語をタップ可能なリンクに変換する。
+ * 「周辺の言葉の解像度が低いまま上滑りする」のを防ぐため、読んでいる最中にその場で意味を確認できるようにする。
+ * currentCard が渡された場合、そのカード自身の用語名は二重リンクにならないよう除外する。
+ */
+function linkify(rawText, currentCard) {
+  if (!rawText) return '';
+  const skip = currentCard ? currentCard.term : null;
+  let out = '';
+  let i = 0;
+  const n = rawText.length;
+  while (i < n) {
+    let matched = null;
+    for (const term of termNames) {
+      if (term === skip) continue;
+      if (rawText.startsWith(term, i)) { matched = term; break; }
+    }
+    if (matched) {
+      out += `<button type="button" class="term-link" data-term="${esc(matched)}">${esc(matched)}</button>`;
+      i += matched.length;
+    } else {
+      out += esc(rawText[i]);
+      i += 1;
+    }
+  }
+  return out;
+}
+
+function relatedTermsHtml(card) {
+  if (!Array.isArray(card.relatedTerms) || !card.relatedTerms.length) return '';
+  const links = card.relatedTerms
+    .map((t) => `<button type="button" class="term-link" data-term="${esc(t)}">${esc(t)}</button>`)
+    .join('／');
+  return `<p class="related">関連語: ${links}</p>`;
+}
+
+/* ============================================================ 用語の即席参照（モーダル） */
+
+function onModalKeydown(ev) {
+  if (ev.key === 'Escape') closeTermModal();
+}
+
+function closeTermModal() {
+  const existing = document.getElementById('term-modal-overlay');
+  if (existing) existing.remove();
+  document.removeEventListener('keydown', onModalKeydown);
+}
+
+function openTermModal(termName) {
+  const card = byTerm.get(termName);
+  if (!card) return;
+  closeTermModal();
+  const meta = SECTION_META[card.section];
+  const overlay = document.createElement('div');
+  overlay.className = 'term-modal-overlay';
+  overlay.id = 'term-modal-overlay';
+  overlay.innerHTML = `
+    <div class="term-modal" role="dialog" aria-modal="true" aria-label="${esc(card.term)}の説明">
+      <button type="button" class="term-modal-close" id="term-modal-close" aria-label="閉じる">×</button>
+      <div class="quiz-tags">
+        <span class="tag" style="--accent:${meta.color}">${esc(card.section)}</span>
+        <span class="tag tag-outline">${esc(card.category)}</span>
+      </div>
+      <p class="term-modal-title">${esc(card.term)}</p>
+      <p class="term-modal-reading muted">${esc(card.reading)}</p>
+      <p>${linkify(card.meaning, card)}</p>
+      <p class="muted">${linkify(card.detail, card)}</p>
+      ${relatedTermsHtml(card)}
+      <p class="muted small">出典: ${esc(sourceLabel(card))}</p>
+    </div>
+  `;
+  overlay.addEventListener('click', (ev) => {
+    if (ev.target === overlay) { closeTermModal(); return; }
+    const btn = ev.target.closest('.term-link');
+    if (btn) openTermModal(btn.dataset.term);
+    if (ev.target.closest('#term-modal-close')) closeTermModal();
+  });
+  document.body.appendChild(overlay);
+  document.addEventListener('keydown', onModalKeydown);
 }
 
 /* ============================================================ ルーター */
@@ -219,12 +307,13 @@ function renderStudy() {
       ${revealed ? `
         <div class="answer-panel ok">
           <p class="answer-headline">意味</p>
-          <p>${esc(card.meaning)}</p>
+          <p>${linkify(card.meaning, card)}</p>
           <div class="detail">
-            <p>${esc(card.detail)}</p>
-            ${Array.isArray(card.relatedTerms) && card.relatedTerms.length ? `<p class="related">関連語: ${card.relatedTerms.map(esc).join('／')}</p>` : ''}
+            <p>${linkify(card.detail, card)}</p>
+            ${relatedTermsHtml(card)}
             <p class="muted small">出典: ${esc(sourceLabel(card))}</p>
           </div>
+          <p class="muted small">下線の語をタップすると意味がすぐ確認できます</p>
         </div>
         <div class="answer-actions rate-actions">
           <button class="btn btn-outline" id="btn-again">😵 まだ怪しい</button>
@@ -321,9 +410,9 @@ function renderList() {
             ${store.isMastered(c.id) ? '<span class="chip-ok">習得済み</span>' : ''}
           </summary>
           <div class="list-body">
-            <p>${esc(c.meaning)}</p>
-            <p class="muted">${esc(c.detail)}</p>
-            ${Array.isArray(c.relatedTerms) && c.relatedTerms.length ? `<p class="related">関連語: ${c.relatedTerms.map(esc).join('／')}</p>` : ''}
+            <p>${linkify(c.meaning, c)}</p>
+            <p class="muted">${linkify(c.detail, c)}</p>
+            ${relatedTermsHtml(c)}
             <p class="muted small">出典: ${esc(sourceLabel(c))}</p>
           </div>
         </details>
