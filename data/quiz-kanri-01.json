@@ -1,0 +1,122 @@
+[
+  {
+    "id": "QKAN-1-01", "section": "施工管理法", "pattern": 1, "order": 1, "category": "工程管理",
+    "statement": "Sチャート（バナナ曲線）は、工事の出来高の累積値を縦軸に、時間を横軸にとって描いた工程表である。",
+    "isTrue": true,
+    "explanation": "正しい。出来高の累積値と時間の関係を示すのがSチャートで、曲線の形からバナナ曲線とも呼ばれる。",
+    "relatedTerms": ["Sチャート（出来高累計曲線・バナナ曲線）"],
+    "source": [{ "exam": "R7後期", "no": 31 }]
+  },
+  {
+    "id": "QKAN-1-02", "section": "施工管理法", "pattern": 1, "order": 2, "category": "工程管理",
+    "statement": "バーチャート工程表は、各作業の先行・後続関係を表現しやすいという長所がある。",
+    "isTrue": false,
+    "explanation": "誤り。バーチャート工程表は作成がしやすい反面、作業間の先行・後続関係（作業の関連）が表現しにくいという弱点がある。",
+    "relatedTerms": ["バーチャート工程表"],
+    "source": [{ "exam": "R7後期", "no": 32 }]
+  },
+  {
+    "id": "QKAN-1-03", "section": "施工管理法", "pattern": 1, "order": 3, "category": "品質管理",
+    "statement": "品質管理における「ロット」とは、異なる条件下で生産された品物の集まりのことである。",
+    "isTrue": false,
+    "explanation": "誤り。ロットとは、等しい（同一の）条件下で生産された品物の集まりのことをいう。「異なる条件下」という記述は誤り。",
+    "relatedTerms": ["品質管理の用語（サンプル・三現主義・トレーサビリティ・ロット）"],
+    "source": [{ "exam": "R7後期", "no": 34 }]
+  },
+  {
+    "id": "QKAN-1-04", "section": "施工管理法", "pattern": 1, "order": 4, "category": "安全管理",
+    "statement": "鉄筋コンクリート構造の建築物における鉄筋の組立て作業には、作業主任者を選任しなければならない。",
+    "isTrue": false,
+    "explanation": "誤り。鉄筋の組立て作業は、労働安全衛生法上の作業主任者選任対象には含まれない。型枠支保工の解体、コンクリートの打込み、一定高さ以上の足場の組立てなどが対象。",
+    "relatedTerms": ["作業主任者を選任すべき作業"],
+    "source": [{ "exam": "R7後期", "no": 36 }]
+  },
+  {
+    "id": "QKAN-1-05", "section": "施工管理法", "pattern": 1, "order": 5, "category": "安全管理",
+    "statement": "高さ5m以上の枠組足場において、壁つなぎの水平方向の間隔は9m以下とする。",
+    "isTrue": true,
+    "explanation": "正しい。枠組足場の壁つなぎの水平方向間隔は9m以下（垂直方向は9m以下）とする基準が定められている。",
+    "relatedTerms": ["足場（単管足場・くさび緊結式足場・登り桟橋）"],
+    "source": [{ "exam": "R7後期", "no": 37 }]
+  },
+  {
+    "id": "QKAN-2-01", "section": "施工管理法", "pattern": 2, "order": 1, "category": "品質管理",
+    "statement": "品質管理は、試験や検査に重点を置くよりも、日々の作業そのものを適切に行うプロセス管理に重点を置くほうが効果的とされる。",
+    "isTrue": true,
+    "explanation": "正しい。品質管理は、不良を後から検査で見つけるより、作業工程（プロセス）自体を適切に管理して品質を作り込むほうが効果的とされる。",
+    "relatedTerms": ["品質管理におけるプロセス管理"],
+    "source": [{ "exam": "R7後期", "no": 33 }]
+  },
+  {
+    "id": "QKAN-2-02", "section": "施工管理法", "pattern": 2, "order": 2, "category": "品質管理",
+    "statement": "三現主義とは、図面と仕様書を重視し、現場に頼らず机上で検討を進める考え方のことである。",
+    "isTrue": false,
+    "explanation": "誤り。三現主義とは逆に、現場・現物を実際に見ながら現実的に検討を進めることを重視する考え方をいう。",
+    "relatedTerms": ["品質管理の用語（サンプル・三現主義・トレーサビリティ・ロット）"],
+    "source": [{ "exam": "R7後期", "no": 34 }]
+  },
+  {
+    "id": "QKAN-2-03", "section": "施工管理法", "pattern": 2, "order": 3, "category": "工程管理",
+    "statement": "アロー型ネットワーク工程表における「ダミー」とは、工程の最後に入れる予備日のことである。",
+    "isTrue": false,
+    "explanation": "誤り。ダミーとは、実際には作業を伴わない、作業間の前後関係のみを示す矢線（点線）のことをいう。「予備日」という説明は誤り。",
+    "relatedTerms": ["アロー型ネットワーク工程表の用語（クリティカルパス・フロート）"],
+    "source": [{ "exam": "R7後期", "no": 42 }]
+  },
+  {
+    "id": "QKAN-2-04", "section": "施工管理法", "pattern": 2, "order": 4, "category": "事前調査・仮設計画",
+    "statement": "型枠用合板は、直射日光が当たらないようシートを掛けて保管する。",
+    "isTrue": true,
+    "explanation": "正しい。型枠用合板は直射日光による変形・劣化を防ぐため、シートを掛けて保管する。",
+    "relatedTerms": ["材料の保管方法"],
+    "source": [{ "exam": "R7後期", "no": 30 }]
+  },
+  {
+    "id": "QKAN-2-05", "section": "施工管理法", "pattern": 2, "order": 5, "category": "事前調査・仮設計画",
+    "statement": "巻いた壁紙は、癖が付かないよう横に倒して保管するのがよい。",
+    "isTrue": false,
+    "explanation": "誤り。巻いた壁紙は、癖が付かないよう立てて保管するのが正しい。",
+    "relatedTerms": ["材料の保管方法"],
+    "source": [{ "exam": "R7後期", "no": 30 }]
+  },
+  {
+    "id": "QKAN-3-01", "section": "施工管理法", "pattern": 3, "order": 1, "category": "品質管理",
+    "statement": "川上管理とは、品質に与える影響が大きい前段階・上流工程で品質を管理する考え方である。",
+    "isTrue": true,
+    "explanation": "正しい。川上管理は、問題が起きてから対処するのではなく、影響の大きい上流工程の段階で品質を作り込む考え方。",
+    "relatedTerms": ["川上管理・QC工程表（施工品質管理表）"],
+    "source": [{ "exam": "R8前期", "no": 33 }]
+  },
+  {
+    "id": "QKAN-3-02", "section": "施工管理法", "pattern": 3, "order": 2, "category": "品質管理",
+    "statement": "PDCAサイクルは、計画・実施・コスト・処置の4段階を繰り返す取組みのことである。",
+    "isTrue": false,
+    "explanation": "誤り。PDCAサイクルは計画（Plan）・実施（Do）・確認（Check）・処置（Act）の4段階。コスト（C）ではなくCheck（確認・評価）が正しい。",
+    "relatedTerms": ["品質管理の図表用語（散布図・マトリックス図法・PDCAサイクル・QCDSE）"],
+    "source": [{ "exam": "R8前期", "no": 35 }]
+  },
+  {
+    "id": "QKAN-3-03", "section": "施工管理法", "pattern": 3, "order": 3, "category": "品質管理",
+    "statement": "QCDSEとは、品質・原価・工期・安全・環境の頭文字を並べたものである。",
+    "isTrue": true,
+    "explanation": "正しい。QCDSEはQuality（品質）・Cost（原価）・Delivery（工期）・Safety（安全）・Environment（環境）の頭文字。",
+    "relatedTerms": ["品質管理の図表用語（散布図・マトリックス図法・PDCAサイクル・QCDSE）"],
+    "source": [{ "exam": "R8前期", "no": 35 }]
+  },
+  {
+    "id": "QKAN-3-04", "section": "施工管理法", "pattern": 3, "order": 4, "category": "安全管理",
+    "statement": "元方安全衛生管理者は、常時10人以上の労働者が就労する現場であれば必ず選任しなければならない。",
+    "isTrue": false,
+    "explanation": "誤り。元方安全衛生管理者の選任基準は、原則として常時50人以上（ずい道・橋梁・圧気工法の工事を除く）。10人という基準ではない。",
+    "relatedTerms": ["元方安全衛生管理者・元方事業者の義務"],
+    "source": [{ "exam": "R7後期", "no": 48 }]
+  },
+  {
+    "id": "QKAN-3-05", "section": "施工管理法", "pattern": 3, "order": 5, "category": "工程管理",
+    "statement": "バーチャート工程表に出来高曲線を重ねて表示すると、進捗状況が把握しやすくなる。",
+    "isTrue": true,
+    "explanation": "正しい。バーチャート工程表に出来高曲線を重ねると、工事全体の進み具合を視覚的に把握しやすくなる。",
+    "relatedTerms": ["出来高", "バーチャート工程表"],
+    "source": [{ "exam": "R8前期", "no": 32 }]
+  }
+]

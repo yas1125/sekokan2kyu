@@ -74,3 +74,42 @@ export function validateCard(q, ctx = {}) {
 
   return e;
 }
+
+/* ================================================================ 一問一答（○×） */
+
+/** 1セット＝5問。1分野につきパターン1〜3の3セットを用意する。 */
+export const QUIZ_SET_SIZE = 5;
+export const QUIZ_PATTERNS = [1, 2, 3];
+
+/**
+ * 一問一答（○×）1問分のデータを検査して、問題点の配列を返す。
+ */
+export function validateQuizItem(q, ctx = {}) {
+  const e = [];
+  const at = (m) => e.push(`${q && q.id ? q.id : '(id不明)'}: ${m}`);
+
+  if (!q || typeof q !== 'object') return ['一問一答オブジェクトが不正です'];
+  if (typeof q.id !== 'string' || !/^Q[A-Z]{3}-\d-\d{2}$/.test(q.id)) at('idの形式が不正（例: QKEN-1-01）');
+  if (!SECTIONS.includes(q.section)) at(`sectionが不正: ${q.section}`);
+  if (ctx.section && q.section !== ctx.section) at('ファイルの分野とsectionが不一致');
+  if (!QUIZ_PATTERNS.includes(q.pattern)) at(`patternが不正: ${q.pattern}`);
+  if (typeof q.order !== 'number' || q.order < 1 || q.order > QUIZ_SET_SIZE) at(`orderが不正（1〜${QUIZ_SET_SIZE}）: ${q.order}`);
+  if (typeof q.category !== 'string' || !q.category.trim()) at('category（中分類）が空');
+
+  if (typeof q.statement !== 'string' || q.statement.trim().length < 8) at('statement（判定させる文）が短すぎる');
+  if (typeof q.isTrue !== 'boolean') at('isTrueがtrue/falseでない');
+  if (typeof q.explanation !== 'string' || q.explanation.trim().length < 20) at('explanation（解説）が短すぎる（20文字以上）');
+
+  if (!Array.isArray(q.source) || q.source.length === 0) {
+    at('source（出典＝参考にした過去問の何番か）が無い');
+  } else {
+    for (const s of q.source) {
+      if (!s || typeof s.exam !== 'string' || !s.exam.trim()) at('source.examが空');
+      if (!s || typeof s.no !== 'number') at('source.noが数値でない');
+    }
+  }
+
+  if (q.relatedTerms && !Array.isArray(q.relatedTerms)) at('relatedTermsは配列である必要がある');
+
+  return e;
+}

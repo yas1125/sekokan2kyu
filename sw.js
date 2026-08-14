@@ -3,7 +3,7 @@ const CACHE = 'sekokan2kyu-v1';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
   './src/app.js', './src/styles.css', './src/store.js', './src/schema.js',
-  './data/cards.bundle.js',
+  './data/cards.bundle.js', './data/quiz.bundle.js',
 ];
 
 self.addEventListener('install', (e) => {

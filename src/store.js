@@ -6,6 +6,8 @@ const EMPTY = {
   version: 2,
   createdAt: null,
   cardStats: {}, // id -> {seen, knownStreak, lastAt, lastKnown}
+  quizStats: {}, // 一問一答の問題id -> {seen, correct, lastAt, lastCorrect}
+  quizSessions: [], // 一問一答の結果履歴 [{section, pattern, score, total, at}]
 };
 
 function clone(o) { return JSON.parse(JSON.stringify(o)); }
@@ -92,6 +94,34 @@ export const store = {
     const mastered = store.masteredCount(cards);
     const seen = cards.filter((c) => state.cardStats[c.id]).length;
     return { total, seen, mastered };
+  },
+
+  /* ---------------------------------------------------- 一問一答（○×） */
+
+  markQuiz(itemId, correct) {
+    const s = state.quizStats[itemId] || { seen: 0, correct: 0, lastAt: null, lastCorrect: null };
+    s.seen += 1;
+    if (correct) s.correct += 1;
+    s.lastAt = new Date().toISOString();
+    s.lastCorrect = !!correct;
+    state.quizStats[itemId] = s;
+    persist();
+  },
+
+  quizStatsFor(itemId) { return state.quizStats[itemId] || null; },
+
+  recordQuizSession(section, pattern, score, total) {
+    state.quizSessions.push({ section, pattern, score, total, at: new Date().toISOString() });
+    persist();
+  },
+
+  /** その分野・パターンにおける自己ベストスコアと直近スコア。まだ挑戦していなければ null。 */
+  quizBest(section, pattern) {
+    const rows = state.quizSessions.filter((s) => s.section === section && s.pattern === pattern);
+    if (!rows.length) return null;
+    const best = rows.reduce((m, r) => Math.max(m, r.score), 0);
+    const last = rows[rows.length - 1];
+    return { best, total: last.total, lastScore: last.score, plays: rows.length };
   },
 
   exportJSON() { return JSON.stringify(state, null, 2); },

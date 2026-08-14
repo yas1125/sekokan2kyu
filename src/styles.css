@@ -113,6 +113,23 @@ body {
 .tag-outline { background: #fff; border: 1px solid var(--border); color: var(--fg); }
 .tag-priority { background: #fdf1de; color: #8a5a10; }
 
+.quiz-cta { border-left: 4px solid var(--amber); }
+
+.ox-actions { display: flex; gap: 0.8rem; justify-content: center; margin: 1.4rem 0 0.6rem; }
+.btn-ox {
+  flex: 1; max-width: 200px; padding: 1rem; font-size: 1.2rem; font-weight: 800;
+  border-radius: 12px; border: 2px solid var(--border); background: #fff; cursor: pointer; font-family: inherit;
+}
+.btn-ox-true { color: var(--green); border-color: var(--green); }
+.btn-ox-true:hover { background: #eaf6ef; }
+.btn-ox-false { color: var(--red); border-color: var(--red); }
+.btn-ox-false:hover { background: #fbeceb; }
+
+.quiz-pattern-grid { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.6rem; }
+.quiz-pattern-btn {
+  display: flex; align-items: center; justify-content: space-between; text-align: left;
+}
+
 .term-face { text-align: center; padding: 1.6rem 0.5rem; }
 .term-main { font-size: 2rem; font-weight: 800; margin: 0 0 0.4rem; color: var(--fg); }
 .term-reading { font-size: 1rem; color: var(--muted); margin: 0; }
@@ -206,4 +223,7 @@ body {
   .hero-stats div { background: #10151a; }
   .search-box, .chip { background: #1c222a; color: var(--fg); }
   .list-item { background: #10151a; }
+  .btn-ox { background: #1c222a; }
+  .btn-ox-true:hover { background: #123324; }
+  .btn-ox-false:hover { background: #3a1a17; }
 }

@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   SECTIONS, SECTION_META, PRIORITIES, validateCard, findPlaceholders,
+  QUIZ_SET_SIZE, QUIZ_PATTERNS, validateQuizItem,
 } from '../src/schema.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -134,6 +135,95 @@ for (const q of all) {
   if (q.priority && !PRIORITIES.includes(q.priority)) err(`${q.id}: priorityが不正: ${q.priority}`);
 }
 
+// ---------------------------------------------------------------- 一問一答（○×）
+function discoverQuizFiles(section) {
+  const prefix = 'quiz-' + SECTION_META[section].file + '-';
+  if (!fs.existsSync(DATA_DIR)) return [];
+  return fs.readdirSync(DATA_DIR)
+    .filter((f) => f.startsWith(prefix) && f.endsWith('.json'))
+    .sort()
+    .map((f) => path.join('data', f));
+}
+
+const quizBySection = Object.fromEntries(SECTIONS.map((s) => [s, []]));
+const quizAll = [];
+for (const s of SECTIONS) {
+  const files = discoverQuizFiles(s);
+  if (files.length === 0) { warn(`${s}: 一問一答データが1つも見つからない（data/quiz-${SECTION_META[s].file}-*.json）`); continue; }
+  for (const rel of files) {
+    const abs = path.join(ROOT, rel);
+    let json;
+    try {
+      json = JSON.parse(fs.readFileSync(abs, 'utf8'));
+    } catch (e) {
+      err(`${rel}: JSONとして読み込めない (${e.message})`);
+      continue;
+    }
+    if (!Array.isArray(json)) { err(`${rel}: 配列ではない`); continue; }
+    for (const q of json) {
+      q.__file = rel;
+      quizBySection[s].push(q);
+      quizAll.push(q);
+    }
+  }
+}
+
+console.log('\n■ 一問一答（○×）の件数・構造検査');
+for (const s of SECTIONS) {
+  const qs = quizBySection[s];
+  const expected = QUIZ_PATTERNS.length * QUIZ_SET_SIZE;
+  const ok = qs.length === expected;
+  if (!ok) err(`${s}の一問一答が${expected}問（${QUIZ_PATTERNS.length}パターン×${QUIZ_SET_SIZE}問）ではない（実際: ${qs.length}問）`);
+  console.log(`  ${ok ? '✓' : '✗'} ${s}: ${qs.length}問`);
+  for (const q of qs) for (const m of validateQuizItem(q, { section: s })) err(`[${q.__file}] ${m}`);
+}
+
+// ID重複チェック（一問一答用）
+const quizSeen = new Map();
+for (const q of quizAll) {
+  if (!q || !q.id) continue;
+  if (quizSeen.has(q.id)) err(`一問一答IDが重複: ${q.id}（${quizSeen.get(q.id)} と ${q.__file}）`);
+  else quizSeen.set(q.id, q.__file);
+}
+
+// パターン内でorderが1〜5そろっているか（欠番・重複チェック）
+for (const s of SECTIONS) {
+  for (const p of QUIZ_PATTERNS) {
+    const items = quizBySection[s].filter((q) => q.pattern === p);
+    const orders = items.map((q) => q.order).sort((a, b) => a - b);
+    const expected = Array.from({ length: QUIZ_SET_SIZE }, (_, i) => i + 1);
+    if (JSON.stringify(orders) !== JSON.stringify(expected)) {
+      err(`${s} パターン${p}: order が 1〜${QUIZ_SET_SIZE} に過不足なく揃っていない（実際: ${JSON.stringify(orders)}）`);
+    }
+  }
+}
+
+// ダミー・仮データ（一問一答）
+for (const q of quizAll) {
+  const copy = { ...q };
+  delete copy.__file;
+  for (const h of findPlaceholders(copy, q.id)) err(`ダミーデータの疑い ${h}`);
+}
+
+// statement / explanation が途中で切れていないか
+for (const q of quizAll) {
+  if (typeof q.statement === 'string' && !ENDINGS.test(q.statement.trim())) {
+    err(`${q.id}: statementが句点等で終わっていない（途中で切れている可能性）`);
+  }
+  if (typeof q.explanation === 'string' && !ENDINGS.test(q.explanation.trim())) {
+    err(`${q.id}: explanationが句点等で終わっていない（途中で切れている可能性）`);
+  }
+}
+
+// relatedTermsが実在の用語カードを指しているか（参考: cards.bundle生成前のためterm一覧で確認）
+const knownTerms = new Set(all.map((q) => q.term).filter(Boolean));
+for (const q of quizAll) {
+  if (!Array.isArray(q.relatedTerms)) continue;
+  for (const t of q.relatedTerms) {
+    if (!knownTerms.has(t)) warn(`${q.id}: relatedTerms「${t}」に一致する用語カードが無い`);
+  }
+}
+
 // ---------------------------------------------------------------- 出力
 console.log('\n' + '='.repeat(60));
 if (warnings.length) {
@@ -147,5 +237,5 @@ if (errors.length) {
   console.log('');
   process.exit(1);
 } else {
-  console.log(`\n✓ すべての検査に合格しました（${all.length}件）`);
+  console.log(`\n✓ すべての検査に合格しました（用語${all.length}件 / 一問一答${quizAll.length}問）`);
 }
